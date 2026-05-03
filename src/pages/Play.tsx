@@ -39,16 +39,15 @@ function RegularGame({ level }: { level: NonNullable<ReturnType<typeof getLevelB
 
   const tick = useCallback((delta: number) => {
     spawnTimerRef.current += delta
+    let collided = false
     setEnemies(prev => {
-      let next = advanceEnemies(prev, delta, ENEMY_SPEED)
-      // collision (enemy reaches knight)
+      const next = advanceEnemies(prev, delta, ENEMY_SPEED)
       const hit = next.find(e => e.alive && e.x <= KNIGHT_X)
-      if (hit) {
-        next = next.map(e => e.id === hit.id ? { ...e, alive: false } : e)
-        setHp(h => h - 1)
-      }
-      return next
+      if (!hit) return next
+      collided = true
+      return next.map(e => e.id === hit.id ? { ...e, alive: false } : e)
     })
+    if (collided) setHp(h => h - 1)
     if (spawnTimerRef.current >= level.spawnIntervalMs && spawned < level.enemyCount) {
       spawnTimerRef.current = 0
       setSpawned(s => s + 1)

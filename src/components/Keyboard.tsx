@@ -73,40 +73,40 @@ export default function Keyboard({ nextChar }: { nextChar: string | null }) {
 
   function keyClass(k: string): string {
     const finger = FINGER_OF[k]
-    const base = 'inline-flex items-center justify-center rounded-md font-mono font-bold uppercase select-none transition-all'
-    const size = 'w-10 h-10 text-base'
+    const base = 'inline-flex items-center justify-center rounded-lg font-mono font-bold uppercase select-none transition-all'
+    const size = 'w-14 h-14 text-2xl'
     if (lower === k) {
-      return `${base} ${size} ${FINGER_HIGHLIGHT[finger]} scale-110 ring-2 ring-white shadow-lg`
+      return `${base} ${size} ${FINGER_HIGHLIGHT[finger]} scale-110 ring-4 ring-white shadow-lg`
     }
     return `${base} ${size} ${FINGER_BG[finger]} text-amber-50/80`
   }
 
   const spaceFinger: Finger = 'TH'
   const spaceClass = lower === ' '
-    ? `inline-flex items-center justify-center rounded-md font-mono font-bold select-none transition-all h-10 ${FINGER_HIGHLIGHT[spaceFinger]} scale-105 ring-2 ring-white shadow-lg`
-    : `inline-flex items-center justify-center rounded-md font-mono font-bold select-none transition-all h-10 ${FINGER_BG[spaceFinger]} text-amber-50/80`
+    ? `inline-flex items-center justify-center rounded-lg font-mono font-bold select-none transition-all h-14 text-lg ${FINGER_HIGHLIGHT[spaceFinger]} scale-105 ring-4 ring-white shadow-lg`
+    : `inline-flex items-center justify-center rounded-lg font-mono font-bold select-none transition-all h-14 text-lg ${FINGER_BG[spaceFinger]} text-amber-50/80`
 
   return (
-    <div className="bg-amber-950/40 rounded-lg p-3 border border-amber-800/40">
-      <div className="flex flex-col items-center gap-1">
+    <div className="bg-amber-950/40 rounded-lg p-4 border border-amber-800/40">
+      <div className="flex flex-col items-center gap-2">
         {ROWS.map((row, idx) => (
           <div
             key={idx}
-            className="flex gap-1"
-            style={{ marginLeft: `${idx * 16}px` }}
+            className="flex gap-2"
+            style={{ marginLeft: `${idx * 22}px` }}
           >
             {row.map(k => (
               <div key={k} className={keyClass(k)}>{k}</div>
             ))}
           </div>
         ))}
-        <div className="flex gap-1 mt-1 w-full px-12">
+        <div className="flex gap-2 mt-2 w-full px-20">
           <div className={spaceClass} style={{ flex: 1 }}>space</div>
         </div>
       </div>
       {targetFinger && (
-        <div className="text-center text-xs text-amber-200/70 mt-2">
-          use your <span className="font-bold">{FINGER_LABEL[targetFinger]}</span>
+        <div className="text-center text-base text-amber-200/80 mt-3">
+          use your <span className="font-bold text-amber-100">{FINGER_LABEL[targetFinger]}</span>
         </div>
       )}
     </div>
