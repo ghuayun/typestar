@@ -1,7 +1,7 @@
 import { Link, useLocation, useParams, Navigate } from 'react-router-dom'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { calculateLevelStars, calculateBossStars } from '../game/scoring'
-import { useGameStore } from '../store/gameStore'
+import { useGameStore, type CompleteLevelResult } from '../store/gameStore'
 
 interface ResultsState {
   won: boolean
@@ -19,6 +19,7 @@ export default function Results() {
   const completedLevels = useGameStore(s => s.completedLevels)
   const completeLevel = useGameStore(s => s.completeLevel)
   const recordedRef = useRef(false)
+  const [bonus, setBonus] = useState<CompleteLevelResult | null>(null)
 
   useEffect(() => {
     if (recordedRef.current || !state || !state.won || !levelId) return
@@ -27,9 +28,8 @@ export default function Results() {
     const stars = state.isBoss
       ? calculateBossStars({ accuracy: state.accuracy, damageTaken: state.damageTaken, isReplay })
       : calculateLevelStars({ accuracy: state.accuracy, wpm: state.wpm, targetWpm: state.targetWpm, isReplay })
-    completeLevel(levelId, { stars, accuracy: state.accuracy })
-    // Note: daily/streak bonuses applied at end of session - simplified for v1: applied on each level completion
-    // (for v1 simplicity we skip these here; can be re-added)
+    const result = completeLevel(levelId, { stars, accuracy: state.accuracy })
+    setBonus(result)
   }, [state, levelId, completedLevels, completeLevel])
 
   if (!state || !levelId) return <Navigate to="/" replace />
@@ -53,6 +53,12 @@ export default function Results() {
       <h2 className="text-4xl">🏆 Victory!</h2>
       <div className="text-6xl">{'⭐'.repeat(earned)}</div>
       <div>Accuracy: {state.accuracy}% | Speed: {state.wpm} WPM</div>
+      {bonus && bonus.streakBonus > 0 && (
+        <div className="text-xl text-amber-300">🔥 +{bonus.streakBonus} streak bonus!</div>
+      )}
+      {bonus && bonus.dailyBonus > 0 && (
+        <div className="text-xl text-amber-300">📅 +{bonus.dailyBonus} daily bonus!</div>
+      )}
       <div className="space-x-4">
         <Link to={`/play/${levelId}`} className="bg-amber-700 px-6 py-2 rounded">Replay</Link>
         <Link to="/worlds" className="bg-amber-500 text-amber-950 px-6 py-2 rounded font-bold">Continue Quest</Link>

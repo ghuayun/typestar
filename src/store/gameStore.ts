@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { updateStreak, calculateStreakBonus } from '../game/streaks'
 
 interface CompletedLevel {
   stars: number
@@ -13,6 +14,12 @@ interface Redemption {
   cashValue: number
 }
 
+export interface CompleteLevelResult {
+  levelStars: number
+  streakBonus: number
+  dailyBonus: number
+}
+
 interface GameState {
   stars: number
   totalStarsEarned: number
@@ -21,7 +28,7 @@ interface GameState {
   streak: { currentStreak: number; lastPlayedDate: string } | undefined
   levelsCompletedToday: { date: string; count: number }
 
-  completeLevel: (levelId: string, result: { stars: number; accuracy: number }) => void
+  completeLevel: (levelId: string, result: { stars: number; accuracy: number }) => CompleteLevelResult
   redeemStars: (stars: number, cashValue: number) => boolean
   reset: () => void
 }
@@ -40,17 +47,39 @@ export const useGameStore = create<GameState>()(
     (set, get) => ({
       ...initial,
       completeLevel: (levelId, result) => {
-        const existing = get().completedLevels[levelId]
+        const state = get()
+        const existing = state.completedLevels[levelId]
         const isReplay = !!existing
-        const starsToAdd = isReplay ? Math.min(result.stars, 1) : result.stars
+        const levelStars = isReplay ? Math.min(result.stars, 1) : result.stars
         const newBest = !existing || result.stars > existing.stars
           ? { stars: result.stars, accuracy: result.accuracy, completedAt: new Date().toISOString() }
           : existing
+
+        let streakBonus = 0
+        let dailyBonus = 0
+        let newStreak = state.streak
+        let newLevelsToday = state.levelsCompletedToday
+
+        if (!isReplay) {
+          const today = new Date().toISOString().slice(0, 10)
+          const isFirstOfDay =
+            state.levelsCompletedToday.date !== today || state.levelsCompletedToday.count === 0
+          newStreak = updateStreak(state.streak, today)
+          const newCount = isFirstOfDay ? 1 : state.levelsCompletedToday.count + 1
+          newLevelsToday = { date: today, count: newCount }
+          streakBonus = isFirstOfDay ? calculateStreakBonus(newStreak.currentStreak) : 0
+          dailyBonus = newCount === 3 ? 2 : 0
+        }
+
+        const totalAdded = levelStars + streakBonus + dailyBonus
         set({
-          stars: get().stars + starsToAdd,
-          totalStarsEarned: get().totalStarsEarned + starsToAdd,
-          completedLevels: { ...get().completedLevels, [levelId]: newBest },
+          stars: state.stars + totalAdded,
+          totalStarsEarned: state.totalStarsEarned + totalAdded,
+          completedLevels: { ...state.completedLevels, [levelId]: newBest },
+          streak: newStreak,
+          levelsCompletedToday: newLevelsToday,
         })
+        return { levelStars, streakBonus, dailyBonus }
       },
       redeemStars: (stars, cashValue) => {
         if (get().stars < stars) return false
