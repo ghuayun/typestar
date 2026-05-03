@@ -1,6 +1,7 @@
 import { Link, useLocation, useParams, Navigate } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
 import { calculateLevelStars, calculateBossStars } from '../game/scoring'
+import { getLevelById } from '../data/levels'
 import { useGameStore, type CompleteLevelResult } from '../store/gameStore'
 
 interface ResultsState {
@@ -34,6 +35,9 @@ export default function Results() {
 
   if (!state || !levelId) return <Navigate to="/" replace />
 
+  const level = getLevelById(levelId)
+  const worldPath = level ? `/world/${level.world}` : '/worlds'
+
   if (!state.won) {
     return (
       <div className="text-center space-y-4">
@@ -41,7 +45,7 @@ export default function Results() {
         <p>Don't give up, brave knight!</p>
         <div className="space-x-4">
           <Link to={`/play/${levelId}`} className="bg-amber-500 text-amber-950 px-6 py-2 rounded font-bold">Try Again</Link>
-          <Link to="/worlds" className="bg-amber-700 px-6 py-2 rounded">World Map</Link>
+          <Link to={worldPath} className="bg-amber-700 px-6 py-2 rounded">Back to World</Link>
         </div>
       </div>
     )
@@ -61,7 +65,7 @@ export default function Results() {
       )}
       <div className="space-x-4">
         <Link to={`/play/${levelId}`} className="bg-amber-700 px-6 py-2 rounded">Replay</Link>
-        <Link to="/worlds" className="bg-amber-500 text-amber-950 px-6 py-2 rounded font-bold">Continue Quest</Link>
+        <Link to={worldPath} className="bg-amber-500 text-amber-950 px-6 py-2 rounded font-bold">Continue Quest</Link>
       </div>
     </div>
   )

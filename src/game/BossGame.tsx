@@ -6,6 +6,7 @@ import { useGameLoop } from './useGameLoop'
 import { calculateAccuracy } from './scoring'
 import { tickBossTimer, resolveBossInput } from './bossLogic'
 import HealthBar from '../components/HealthBar'
+import Keyboard from '../components/Keyboard'
 
 const PLAYER_MAX_HP = 5
 
@@ -85,6 +86,8 @@ export default function BossGame({ level }: { level: Level }) {
 
   const bossHpPct = Math.max(0, Math.round(((boss.hp - bossDamage) / boss.hp) * 100))
   const timerPct = Math.round((remainingMs / promptMs) * 100)
+  // Next char: if input is a correct prefix, show the next char to type; otherwise show first char.
+  const nextChar = prompt.startsWith(input) ? prompt[input.length] ?? null : prompt[0] ?? null
 
   return (
     <div className="space-y-4">
@@ -118,6 +121,7 @@ export default function BossGame({ level }: { level: Level }) {
         className="w-full p-3 text-2xl font-mono rounded bg-amber-50 text-amber-950"
         placeholder="type the prompt and press space or enter"
       />
+      <Keyboard nextChar={nextChar} />
     </div>
   )
 }

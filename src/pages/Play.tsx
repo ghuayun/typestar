@@ -7,6 +7,7 @@ import { useGameLoop } from '../game/useGameLoop'
 import { calculateAccuracy } from '../game/scoring'
 import EnemyView from '../components/EnemyView'
 import HealthBar from '../components/HealthBar'
+import Keyboard from '../components/Keyboard'
 import BossGame from '../game/BossGame'
 
 const ARENA_WIDTH = 800
@@ -92,6 +93,14 @@ function RegularGame({ level }: { level: NonNullable<ReturnType<typeof getLevelB
     setInput('')
   }
 
+  // Pick the next character Justin should type:
+  // prefer the leftmost alive enemy whose word starts with current input;
+  // otherwise fall back to the leftmost alive enemy's first character.
+  const aliveSorted = enemies.filter(e => e.alive).sort((a, b) => a.x - b.x)
+  const matchingEnemy = aliveSorted.find(e => e.word.startsWith(input))
+  const target = matchingEnemy ?? aliveSorted[0]
+  const nextChar = target ? target.word[matchingEnemy ? input.length : 0] ?? null : null
+
   return (
     <div className="space-y-4">
       <div className="flex justify-between">
@@ -117,6 +126,7 @@ function RegularGame({ level }: { level: NonNullable<ReturnType<typeof getLevelB
         className="w-full p-3 text-2xl font-mono rounded bg-amber-50 text-amber-950"
         placeholder="type the word and press space or enter"
       />
+      <Keyboard nextChar={nextChar} />
     </div>
   )
 }
