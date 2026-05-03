@@ -7,6 +7,7 @@ import { useGameLoop } from '../game/useGameLoop'
 import { calculateAccuracy } from '../game/scoring'
 import EnemyView from '../components/EnemyView'
 import HealthBar from '../components/HealthBar'
+import BossGame from '../game/BossGame'
 
 const ARENA_WIDTH = 800
 const KNIGHT_X = 50
@@ -14,8 +15,14 @@ const ENEMY_SPEED = 30 // px/sec
 
 export default function Play() {
   const { levelId } = useParams()
-  const navigate = useNavigate()
   const level = getLevelById(levelId!)
+  if (!level) return <div>Level not found</div>
+  if (level.boss) return <BossGame level={level} />
+  return <RegularGame level={level} />
+}
+
+function RegularGame({ level }: { level: NonNullable<ReturnType<typeof getLevelById>> }) {
+  const navigate = useNavigate()
   const [enemies, setEnemies] = useState<Enemy[]>([])
   const [hp, setHp] = useState(3)
   const [input, setInput] = useState('')
@@ -30,7 +37,6 @@ export default function Play() {
   useEffect(() => { inputRef.current?.focus() }, [])
 
   const tick = useCallback((delta: number) => {
-    if (!level) return
     spawnTimerRef.current += delta
     setEnemies(prev => {
       let next = advanceEnemies(prev, delta, ENEMY_SPEED)
@@ -49,12 +55,12 @@ export default function Play() {
     }
   }, [level, spawned])
 
-  const running = hp > 0 && (spawned < (level?.enemyCount ?? 0) || enemies.some(e => e.alive))
+  const running = hp > 0 && (spawned < level.enemyCount || enemies.some(e => e.alive))
   useGameLoop(tick, running)
 
   // End-of-level handling
   useEffect(() => {
-    if (running || !level) return
+    if (running) return
     const timeMs = Date.now() - startTime
     const wpm = Math.round((correctChars / 5) / (timeMs / 60000))
     const accuracy = calculateAccuracy(correctChars, mistakes)
@@ -85,8 +91,6 @@ export default function Play() {
     })
     setInput('')
   }
-
-  if (!level) return <div>Level not found</div>
 
   return (
     <div className="space-y-4">
