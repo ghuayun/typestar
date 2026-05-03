@@ -56,6 +56,12 @@ const FINGER_LABEL: Record<Finger, string> = {
   TH: 'thumb',
 }
 
+const FINGER_SHORT: Record<Finger, string> = {
+  LP: 'L4', LR: 'L3', LM: 'L2', LI: 'L1',
+  RI: 'R1', RM: 'R2', RR: 'R3', RP: 'R4',
+  TH: '👍',
+}
+
 const ROWS: string[][] = [
   ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
   ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', ';'],
@@ -73,8 +79,8 @@ export default function Keyboard({ nextChar }: { nextChar: string | null }) {
 
   function keyClass(k: string): string {
     const finger = FINGER_OF[k]
-    const base = 'inline-flex items-center justify-center rounded-lg font-mono font-bold uppercase select-none transition-all'
-    const size = 'w-14 h-14 text-2xl'
+    const base = 'flex flex-col items-center justify-center rounded-lg font-mono font-bold select-none transition-all gap-0.5'
+    const size = 'w-14 h-14'
     if (lower === k) {
       return `${base} ${size} ${FINGER_HIGHLIGHT[finger]} scale-110 ring-4 ring-white shadow-lg`
     }
@@ -83,8 +89,8 @@ export default function Keyboard({ nextChar }: { nextChar: string | null }) {
 
   const spaceFinger: Finger = 'TH'
   const spaceClass = lower === ' '
-    ? `inline-flex items-center justify-center rounded-lg font-mono font-bold select-none transition-all h-14 text-lg ${FINGER_HIGHLIGHT[spaceFinger]} scale-105 ring-4 ring-white shadow-lg`
-    : `inline-flex items-center justify-center rounded-lg font-mono font-bold select-none transition-all h-14 text-lg ${FINGER_BG[spaceFinger]} text-amber-50/80`
+    ? `flex items-center justify-center rounded-lg font-mono font-bold select-none transition-all h-14 text-lg gap-2 ${FINGER_HIGHLIGHT[spaceFinger]} scale-105 ring-4 ring-white shadow-lg`
+    : `flex items-center justify-center rounded-lg font-mono font-bold select-none transition-all h-14 text-lg gap-2 ${FINGER_BG[spaceFinger]} text-amber-50/80`
 
   return (
     <div className="bg-amber-950/40 rounded-lg p-4 border border-amber-800/40">
@@ -96,17 +102,29 @@ export default function Keyboard({ nextChar }: { nextChar: string | null }) {
             style={{ marginLeft: `${idx * 22}px` }}
           >
             {row.map(k => (
-              <div key={k} className={keyClass(k)}>{k}</div>
+              <div key={k} className={keyClass(k)}>
+                <span className="text-2xl uppercase leading-none">{k}</span>
+                <span className="text-[10px] font-semibold opacity-80 leading-none">{FINGER_SHORT[FINGER_OF[k]]}</span>
+              </div>
             ))}
           </div>
         ))}
         <div className="flex gap-2 mt-2 w-full px-20">
-          <div className={spaceClass} style={{ flex: 1 }}>space</div>
+          <div className={spaceClass} style={{ flex: 1 }}>
+            <span>space</span>
+            <span className="text-xs opacity-80">👍 thumb</span>
+          </div>
         </div>
       </div>
+      <div className="flex justify-center gap-3 text-[10px] text-amber-200/70 mt-3 flex-wrap">
+        <span>1 = index</span>
+        <span>2 = middle</span>
+        <span>3 = ring</span>
+        <span>4 = pinky</span>
+      </div>
       {targetFinger && (
-        <div className="text-center text-base text-amber-200/80 mt-3">
-          use your <span className="font-bold text-amber-100">{FINGER_LABEL[targetFinger]}</span>
+        <div className="text-center text-base text-amber-200/90 mt-2">
+          next: <span className="font-bold text-amber-100">{FINGER_LABEL[targetFinger]}</span>
         </div>
       )}
     </div>
