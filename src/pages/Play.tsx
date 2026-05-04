@@ -34,26 +34,31 @@ function RegularGame({ level }: { level: NonNullable<ReturnType<typeof getLevelB
   const [startTime] = useState(() => Date.now())
   const spawnTimerRef = useRef(0)
   const inputRef = useRef<HTMLInputElement>(null)
+  const enemiesRef = useRef<Enemy[]>([])
+  const spawnedRef = useRef(0)
 
   useEffect(() => { inputRef.current?.focus() }, [])
+  useEffect(() => { enemiesRef.current = enemies }, [enemies])
+  useEffect(() => { spawnedRef.current = spawned }, [spawned])
 
   const tick = useCallback((delta: number) => {
     spawnTimerRef.current += delta
-    let collided = false
-    setEnemies(prev => {
-      const next = advanceEnemies(prev, delta, ENEMY_SPEED)
-      const hit = next.find(e => e.alive && e.x <= KNIGHT_X)
-      if (!hit) return next
-      collided = true
-      return next.map(e => e.id === hit.id ? { ...e, alive: false } : e)
-    })
-    if (collided) setHp(h => h - 1)
-    if (spawnTimerRef.current >= level.spawnIntervalMs && spawned < level.enemyCount) {
-      spawnTimerRef.current = 0
-      setSpawned(s => s + 1)
-      setEnemies(prev => [...prev, createEnemy(`e-${spawned}`, getRandomWord(level.tier), ARENA_WIDTH)])
+    const advanced = advanceEnemies(enemiesRef.current, delta, ENEMY_SPEED)
+    const hit = advanced.find(e => e.alive && e.x <= KNIGHT_X)
+    let next = advanced
+    if (hit) {
+      next = advanced.map(e => e.id === hit.id ? { ...e, alive: false } : e)
+      setHp(h => h - 1)
     }
-  }, [level, spawned])
+    if (spawnTimerRef.current >= level.spawnIntervalMs && spawnedRef.current < level.enemyCount) {
+      spawnTimerRef.current = 0
+      const id = spawnedRef.current
+      next = [...next, createEnemy(`e-${id}`, getRandomWord(level.tier), ARENA_WIDTH)]
+      setSpawned(s => s + 1)
+    }
+    enemiesRef.current = next
+    setEnemies(next)
+  }, [level])
 
   const running = hp > 0 && (spawned < level.enemyCount || enemies.some(e => e.alive))
   useGameLoop(tick, running)
@@ -87,6 +92,7 @@ function RegularGame({ level }: { level: NonNullable<ReturnType<typeof getLevelB
       } else {
         setMistakes(m => m + typed.length)
       }
+      enemiesRef.current = next
       return next
     })
     setInput('')
