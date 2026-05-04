@@ -1,73 +1,52 @@
-# React + TypeScript + Vite
+# ⚔️ TypeStar
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A medieval-themed typing quest game built for kids learning to touch-type. Defeat enemies and bosses by typing words; earn stars; redeem stars for real cash rewards from a parent.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **5 worlds × 10 levels = 50 levels** of progressively harder typing challenges
+- **Boss battles** at the end of every world (5 unique bosses)
+- **Virtual on-screen keyboard** with finger-color coding and per-key fingering labels (L1–L4 / R1–R4) so kids learn proper touch-typing technique
+- **Star economy** designed to be fair, not inflated:
+  - 1–3 ⭐ per regular level (based on accuracy + WPM target)
+  - 3–5 ⭐ per boss (based on accuracy + damage taken)
+  - +2 ⭐ daily login bonus
+  - +1 to +5 ⭐ daily streak bonus
+  - **160 ⭐** max from level mastery alone
+- **Cash redemption milestones**: 50⭐ = $1 · 100⭐ = $2.50 · 250⭐ = $7
+- **Anti-farm replay rules**: replays cap at 1 ⭐ and skip bonuses
+- **LocalStorage persistence** — no account, no server, runs offline
+- **52 unit tests** covering scoring, streaks, store, engine, boss logic
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Vite + React 18 + TypeScript (strict mode)
+- Tailwind CSS v3
+- Zustand (with persist middleware)
+- React Router v6
+- Vitest + React Testing Library
 
-## Expanding the ESLint configuration
+## Getting Started
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev      # dev server on http://localhost:5174
+npm run test:run # run tests
+npm run build    # production build
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Project Layout
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
 ```
+src/
+  components/     # UI components (Keyboard, EnemyView, HealthBar, ...)
+  data/           # Levels and word lists (tiers 1–5)
+  game/           # Pure logic: scoring, streaks, engine, boss logic, game loop
+  pages/          # Routed pages: Home, WorldSelect, LevelSelect, Play, Results, Shop
+  store/          # Zustand store (persisted to localStorage)
+docs/plans/       # Design and implementation plans
+```
+
+## For Parents
+
+Justin earns stars by completing levels. Tap **Star Shop** from the world picker to redeem stars for cash at the milestones above. Use the **Reset all progress** link on the home page to wipe local progress (useful for testing).
