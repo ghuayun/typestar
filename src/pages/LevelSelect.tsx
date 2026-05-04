@@ -24,8 +24,8 @@ export default function LevelSelect() {
           const className = `p-4 rounded-lg text-center ${unlocked ? 'bg-amber-800 hover:bg-amber-700' : 'bg-amber-950 opacity-50'}`
           const content = (
             <>
-              <div className="text-2xl">{l.boss ? '🐉' : '⚔️'}</div>
-              <div className="font-bold">Lvl {l.number}</div>
+              <div className="text-2xl">{l.boss ? '🐉' : l.trainer ? '📚' : '⚔️'}</div>
+              <div className="font-bold">{l.trainer ? l.trainer.name : `Lvl ${l.number}`}</div>
               <div className="text-yellow-300 text-sm">{done ? '⭐'.repeat(done.stars) : ''}</div>
             </>
           )

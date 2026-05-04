@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { useGameStore } from '../store/gameStore'
 
 const WORLDS = [
+  { id: 0, name: 'Training Grounds', emoji: '📚' },
   { id: 1, name: 'Village Training', emoji: '🏘️' },
   { id: 2, name: 'Dark Forest', emoji: '🌲' },
   { id: 3, name: 'Mountain Pass', emoji: '⛰️' },
@@ -12,7 +13,7 @@ const WORLDS = [
 export default function WorldSelect() {
   const completed = useGameStore(s => s.completedLevels)
   function isUnlocked(worldId: number): boolean {
-    if (worldId === 1) return true
+    if (worldId === 0 || worldId === 1) return true
     return !!completed[`${worldId - 1}-10`]
   }
   return (

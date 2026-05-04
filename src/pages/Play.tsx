@@ -9,23 +9,26 @@ import EnemyView from '../components/EnemyView'
 import HealthBar from '../components/HealthBar'
 import Keyboard from '../components/Keyboard'
 import BossGame from '../game/BossGame'
+import TrainerGame from '../game/TrainerGame'
 
 const ARENA_WIDTH = 800
 const KNIGHT_X = 50
-const ENEMY_SPEED = 30 // px/sec
 
 export default function Play() {
   const { levelId } = useParams()
   const level = getLevelById(levelId!)
   if (!level) return <div>Level not found</div>
+  if (level.trainer) return <TrainerGame level={level} />
   if (level.boss) return <BossGame level={level} />
   return <RegularGame level={level} />
 }
 
 function RegularGame({ level }: { level: NonNullable<ReturnType<typeof getLevelById>> }) {
   const navigate = useNavigate()
+  const enemySpeed = level.enemySpeed
+  const maxHp = level.startHp
   const [enemies, setEnemies] = useState<Enemy[]>([])
-  const [hp, setHp] = useState(3)
+  const [hp, setHp] = useState(maxHp)
   const [input, setInput] = useState('')
   const [spawned, setSpawned] = useState(0)
   const [defeated, setDefeated] = useState(0)
@@ -43,7 +46,7 @@ function RegularGame({ level }: { level: NonNullable<ReturnType<typeof getLevelB
 
   const tick = useCallback((delta: number) => {
     spawnTimerRef.current += delta
-    const advanced = advanceEnemies(enemiesRef.current, delta, ENEMY_SPEED)
+    const advanced = advanceEnemies(enemiesRef.current, delta, enemySpeed)
     const hit = advanced.find(e => e.alive && e.x <= KNIGHT_X)
     let next = advanced
     if (hit) {
@@ -58,7 +61,7 @@ function RegularGame({ level }: { level: NonNullable<ReturnType<typeof getLevelB
     }
     enemiesRef.current = next
     setEnemies(next)
-  }, [level])
+  }, [level, enemySpeed])
 
   const running = hp > 0 && (spawned < level.enemyCount || enemies.some(e => e.alive))
   useGameLoop(tick, running)
@@ -71,9 +74,9 @@ function RegularGame({ level }: { level: NonNullable<ReturnType<typeof getLevelB
     const accuracy = calculateAccuracy(correctChars, mistakes)
     const won = hp > 0 && defeated >= level.enemyCount
     navigate(`/results/${level.id}`, {
-      state: { won, accuracy, wpm, targetWpm: level.speedTargetWpm, isBoss: false, damageTaken: 3 - hp },
+      state: { won, accuracy, wpm, targetWpm: level.speedTargetWpm, isBoss: false, damageTaken: maxHp - hp },
     })
-  }, [running, level, hp, defeated, correctChars, mistakes, startTime, navigate])
+  }, [running, level, hp, defeated, correctChars, mistakes, startTime, navigate, maxHp])
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
     setInput(e.target.value)
@@ -110,7 +113,7 @@ function RegularGame({ level }: { level: NonNullable<ReturnType<typeof getLevelB
     <div className="space-y-4">
       <div className="flex justify-between">
         <div>Level {level.id}</div>
-        <HealthBar current={hp} max={3} />
+        <HealthBar current={hp} max={maxHp} />
         <div>{defeated}/{level.enemyCount} defeated</div>
       </div>
       <div className="relative bg-amber-950/50 rounded-lg" style={{ height: 200, width: ARENA_WIDTH }}>
