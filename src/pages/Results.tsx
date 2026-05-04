@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { calculateLevelStars, calculateBossStars } from '../game/scoring'
 import { getLevelById } from '../data/levels'
 import { useGameStore, type CompleteLevelResult } from '../store/gameStore'
+import { sfx } from '../audio/audio'
 
 interface ResultsState {
   won: boolean
@@ -23,14 +24,23 @@ export default function Results() {
   const [bonus, setBonus] = useState<CompleteLevelResult | null>(null)
 
   useEffect(() => {
-    if (recordedRef.current || !state || !state.won || !levelId) return
+    if (recordedRef.current || !state || !levelId) return
     recordedRef.current = true
+    if (!state.won) {
+      sfx.defeat()
+      return
+    }
     const isReplay = !!completedLevels[levelId]
     const stars = state.isBoss
       ? calculateBossStars({ accuracy: state.accuracy, damageTaken: state.damageTaken, isReplay })
       : calculateLevelStars({ accuracy: state.accuracy, wpm: state.wpm, targetWpm: state.targetWpm, isReplay })
     const result = completeLevel(levelId, { stars, accuracy: state.accuracy })
     setBonus(result)
+    sfx.victory()
+    // Play one star chime per earned star, with a small delay so they stagger.
+    for (let i = 0; i < stars; i++) {
+      window.setTimeout(() => sfx.starEarn(), 600 + i * 250)
+    }
   }, [state, levelId, completedLevels, completeLevel])
 
   if (!state || !levelId) return <Navigate to="/" replace />

@@ -27,9 +27,13 @@ interface GameState {
   redemptions: Redemption[]
   streak: { currentStreak: number; lastPlayedDate: string } | undefined
   levelsCompletedToday: { date: string; count: number }
+  soundOn: boolean
+  musicOn: boolean
 
   completeLevel: (levelId: string, result: { stars: number; accuracy: number }) => CompleteLevelResult
   redeemStars: (stars: number, cashValue: number) => boolean
+  setSoundOn: (on: boolean) => void
+  setMusicOn: (on: boolean) => void
   reset: () => void
 }
 
@@ -40,6 +44,8 @@ const initial = {
   redemptions: [],
   streak: undefined,
   levelsCompletedToday: { date: '', count: 0 },
+  soundOn: true,
+  musicOn: true,
 }
 
 export const useGameStore = create<GameState>()(
@@ -90,6 +96,8 @@ export const useGameStore = create<GameState>()(
         return true
       },
       reset: () => set(initial),
+      setSoundOn: (on) => set({ soundOn: on }),
+      setMusicOn: (on) => set({ musicOn: on }),
     }),
     { name: 'typestar-game-state' }
   )

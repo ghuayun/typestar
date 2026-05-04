@@ -10,6 +10,7 @@ import HealthBar from '../components/HealthBar'
 import Keyboard from '../components/Keyboard'
 import BossGame from '../game/BossGame'
 import TrainerGame from '../game/TrainerGame'
+import { sfx } from '../audio/audio'
 
 const ARENA_WIDTH = 800
 const KNIGHT_X = 50
@@ -52,6 +53,7 @@ function RegularGame({ level }: { level: NonNullable<ReturnType<typeof getLevelB
     if (hit) {
       next = advanced.map(e => e.id === hit.id ? { ...e, alive: false } : e)
       setHp(h => h - 1)
+      sfx.enemyHit()
     }
     if (spawnTimerRef.current >= level.spawnIntervalMs && spawnedRef.current < level.enemyCount) {
       spawnTimerRef.current = 0
@@ -92,8 +94,10 @@ function RegularGame({ level }: { level: NonNullable<ReturnType<typeof getLevelB
       if (hit) {
         setDefeated(d => d + 1)
         setCorrectChars(c => c + typed.length)
+        sfx.enemyDefeat()
       } else {
         setMistakes(m => m + typed.length)
+        sfx.typeWrong()
       }
       enemiesRef.current = next
       return next

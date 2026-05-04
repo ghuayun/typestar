@@ -4,6 +4,7 @@ import type { Level } from '../data/levels'
 import { calculateAccuracy } from './scoring'
 import { generateTrainerPrompts } from './trainer'
 import Keyboard from '../components/Keyboard'
+import { sfx } from '../audio/audio'
 
 export default function TrainerGame({ level }: { level: Level }) {
   const trainer = level.trainer!
@@ -34,12 +35,15 @@ export default function TrainerGame({ level }: { level: Level }) {
         if (newTyped === current) {
           setTyped('')
           setIdx(i => i + 1)
+          sfx.enemyDefeat()
         } else {
           setTyped(newTyped)
+          sfx.typeCorrect()
         }
       } else {
         setMistakes(m => m + 1)
         setShake(true)
+        sfx.typeWrong()
         window.setTimeout(() => setShake(false), 180)
       }
     }

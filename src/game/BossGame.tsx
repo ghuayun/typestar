@@ -7,6 +7,7 @@ import { calculateAccuracy } from './scoring'
 import { tickBossTimer, resolveBossInput } from './bossLogic'
 import HealthBar from '../components/HealthBar'
 import Keyboard from '../components/Keyboard'
+import { sfx } from '../audio/audio'
 
 const PLAYER_MAX_HP = 5
 
@@ -79,8 +80,10 @@ export default function BossGame({ level }: { level: Level }) {
       setBossDamage(d => d + 1)
       setCorrectChars(c => c + typed.length)
       advancePrompt()
+      sfx.bossHit()
     } else {
       setMistakes(m => m + typed.length)
+      sfx.typeWrong()
     }
   }
 
